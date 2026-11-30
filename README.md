@@ -11,12 +11,6 @@ the e-Reader's save record, and programs it into flash.
 
 [![Build](https://github.com/TylerJaacks/openFPGA-eReaderManager/actions/workflows/build.yml/badge.svg)](https://github.com/TylerJaacks/openFPGA-eReaderManager/actions/workflows/build.yml)
 
-> **Status: early, first hardware write works.** The core builds, passes simulation, and
-> has written a working application to a real USA e-Reader
-> ([results](docs/hardware-testing.md#results-so-far)). Hardware testing is still limited,
-> so follow [docs/hardware-testing.md](docs/hardware-testing.md) before you point it at an
-> e-Reader you care about.
-
 ## Features
 
 - Loads `.raw` or `.bin` dotcode strips (all in one file, or one file per strip in any
