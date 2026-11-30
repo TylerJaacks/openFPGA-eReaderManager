@@ -149,23 +149,39 @@ always @(posedge clk) begin
         ser_word <= {ser_word[23:0], 8'h00};
     end
 end
-wire [1:0] ser_lane = 3'd4 - ser_cnt;       // 0..3 while busy
+wire [1:0] ser_lane = 2'd0 - ser_cnt[1:0];  // byte lane 0..3 while busy (ser_cnt 4..1)
 
 // ---- flash backup: 32768 x 32, true dual port --------------------------
-reg  [31:0] bk_mem [0:32767];
+// no_rw_check: the two ports never touch the same word in the same cycle (APF loads the
+// slot before the dump, and reads it back after), so read-during-write is "don't care".
+// Without it Quartus cannot map this RAM to M10K blocks in true dual-port mode.
+(* ramstyle = "no_rw_check" *) reg  [31:0] bk_mem [0:32767];
 reg         bk_we_a;
 reg  [14:0] bk_addr_a;
 reg  [31:0] bk_data_a;
 reg  [31:0] bk_q_a;
 reg  [31:0] bk_q_b;
 wire        bk_we_b = bridge_wr && bridge_addr[31:28] == 4'h4 && bridge_addr[27:17] == 11'd0;
+// Quartus true-dual-port template: M10K blocks in true dual-port mode only support
+// "new data" (write-through) for a read of the address being written on the same port,
+// so each port returns the written word on a write. (Old-data reads made Quartus build
+// this 1 Mbit RAM from registers.) Port A only writes (the dump); port B is the bridge:
+// APF writes the saved backup in at boot and reads it out on quit.
 always @(posedge clk) begin
-    if (bk_we_a) bk_mem[bk_addr_a] <= bk_data_a;
-    bk_q_a <= bk_mem[bk_addr_a];
+    if (bk_we_a) begin
+        bk_mem[bk_addr_a] <= bk_data_a;
+        bk_q_a <= bk_data_a;
+    end else begin
+        bk_q_a <= bk_mem[bk_addr_a];
+    end
 end
 always @(posedge clk) begin
-    if (bk_we_b) bk_mem[bridge_addr[16:2]] <= bridge_wr_data;
-    bk_q_b <= bk_mem[bridge_addr[16:2]];
+    if (bk_we_b) begin
+        bk_mem[bridge_addr[16:2]] <= bridge_wr_data;
+        bk_q_b <= bridge_wr_data;
+    end else begin
+        bk_q_b <= bk_mem[bridge_addr[16:2]];
+    end
 end
 // APF consumes read data from the previous read strobe (see io_bridge_peripheral)
 always @(posedge clk) begin
@@ -453,7 +469,7 @@ reg  [31:0] l_rem;
 reg  [6:0]  l_count;
 reg  [6:0]  l_k;
 reg  [31:0] l_off;
-reg  [31:0] rb_w0, rb_w1;
+reg  [31:0] rb_w0;
 reg  [31:0] hold_acc;
 
 // writing state
@@ -818,7 +834,7 @@ always @(posedge clk) begin
             if (tmr == 32'd0) rb_raddr_main <= 10'd1;
             if (tmr == 32'd1) rb_w0 <= rb_q;            // word 0 (address 0)
             if (tmr == 32'd2) begin
-                rb_w1 <= rb_q;                          // word 1 (address 1)
+                // rb_q is word 1 (address 1) now
                 // byte0..2 = 00 30 01 -> full-header .bin, size field in bytes 6..7
                 if (rb_w0[31:8] == 24'h003001 && {rb_q[15:0]} == 16'h0810) begin
                     l_is_raw <= 1'b0; l_is_long <= 1'b1; l_strip_size <= 12'h840;

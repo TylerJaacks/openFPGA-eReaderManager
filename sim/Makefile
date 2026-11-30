@@ -4,7 +4,7 @@
 #   make screens  controller run that prints every checked screen, then renders three of
 #                 them through text_display.v (screen_*.png)
 #   make real     controller main flow with the core's real bus/flash timing (slow)
-#   make all      all of the above except real
+#   make all      video + screens (screens runs the full controller testbench)
 #   make wave     controller run with a VCD dump (tb.vcd)
 
 RTL     := $(wildcard ../src/fpga/core/ereader/*.v)
@@ -16,7 +16,7 @@ SCREENS := ready hold done
 run: tb.vvp
 	vvp -n tb.vvp
 
-all: run video screens
+all: video screens
 
 vectors/vectors.vh: ../tools/ereader_card.py
 	python3 ../tools/ereader_card.py vectors vectors

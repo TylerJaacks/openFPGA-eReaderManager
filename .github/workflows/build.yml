@@ -1,0 +1,131 @@
+# Tests the core in simulation, compiles the bitstream in Docker, and packages the
+# SD-card zip. Pushing a tag like v0.2.0 also publishes a GitHub release with the zip.
+# See docs/building.md.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      real_timing:
+        description: Also run the slow real-timing simulation (~20 min)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Model and simulation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+          iverilog -V 2>&1 | head -1
+
+      - name: Reference model self-test
+        run: make selftest
+
+      - name: Generated files are up to date
+        run: make check-generated
+
+      - name: Simulations (controller testbench, video frame, UI screens)
+        run: make sim
+
+      - name: Real-timing simulation
+        if: ${{ inputs.real_timing || startsWith(github.ref, 'refs/tags/v') }}
+        run: make sim-real
+
+      - name: Upload rendered screens
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-screens
+          path: sim/*.png
+          if-no-files-found: ignore
+
+  bitstream:
+    name: Bitstream and SD-card zip
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      # Optional override: set the repository variable QUARTUS_IMAGE to use another
+      # Quartus image (see docker/quartus-lite/). Empty = the pinned default in
+      # docker/Dockerfile.
+      QUARTUS_IMAGE: ${{ vars.QUARTUS_IMAGE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Quartus image is ~18 GB unpacked; make room on the runner.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+          sudo docker image prune --all --force
+          df -h /
+
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "args=--version ${GITHUB_REF_NAME#v} --date $(date -u +%F)" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Compile and package
+        run: scripts/docker_build.sh ${{ steps.version.outputs.args }}
+
+      - name: Upload SD-card zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: eReaderInjector-${{ steps.version.outputs.sha }}
+          path: build/*.zip
+          if-no-files-found: error
+
+      - name: Upload Quartus reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: quartus-reports-${{ steps.version.outputs.sha }}
+          path: |
+            build/quartus/output_files/*.rpt
+            build/quartus/output_files/*.summary
+          if-no-files-found: ignore
+
+  release:
+    name: GitHub release
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    needs: [test, bitstream]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: eReaderInjector-*
+          merge-multiple: true
+          path: dist
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "e-Reader Injector ${GITHUB_REF_NAME}"

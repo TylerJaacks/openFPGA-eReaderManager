@@ -27,6 +27,10 @@
 
 `default_nettype none
 
+// multstyle = "logic": the few small multiplications here (sizes, once per strip) are
+// built from logic cells. In DSP blocks, Quartus packed v_n/v_subL into the DSP input
+// registers, and those direct paths failed hold timing at the fast corners.
+(* multstyle = "logic" *)
 module ereader_strip_decoder (
     input  wire         clk,
     input  wire         reset,

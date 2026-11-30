@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+
+# Build output: Quartus compile copy (scripts/build_bitstream.sh), SD-card tree and
+# zip (tools/package.py)
+build/
+
+# Quartus output when the project is compiled in place from the GUI
+# (src/fpga/.gitignore covers the remaining Quartus scratch files)
+src/fpga/db/
+src/fpga/incremental_db/
+src/fpga/output_files/*
+!src/fpga/output_files/.gitignore
+
+# Simulation output (sim/Makefile)
+sim/*.vvp
+sim/*.vcd
+sim/*.log
+sim/*.png
+sim/frame.hex
+sim/text_ram.hex
+sim/screen_*.hex
+
+# Quartus installers for docker/quartus-lite (downloaded from Altera, never commit)
+docker/quartus-lite/installers/*
+!docker/quartus-lite/installers/README.md
