@@ -1,0 +1,33 @@
+{
+    "core": {
+        "magic": "APF_VER_1",
+        "metadata": {
+            "platform_ids": ["ereader"],
+            "shortname": "eReaderInjector",
+            "description": "Writes e-Reader dotcode apps into a real e-Reader's flash",
+            "author": "eReaderManager",
+            "version": "0.1.0",
+            "date_release": "2026-11-30"
+        },
+        "framework": {
+            "target_product": "Analogue Pocket",
+            "version_required": "1.2",
+            "sleep_supported": false,
+            "dock": {
+                "supported": true,
+                "analog_output": false
+            },
+            "hardware": {
+                "link_port": false,
+                "cartridge_adapter": 0
+            }
+        },
+        "cores": [
+            {
+                "name": "default",
+                "id": 0,
+                "filename": "bitstream.rbf_r"
+            }
+        ]
+    }
+}

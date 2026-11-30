@@ -1,0 +1,18 @@
+e-Reader Injector
+
+Writes Nintendo e-Reader dotcode applications into the save
+flash of a real e-Reader inserted in the Pocket's cartridge slot.
+Run them later from the e-Reader's saved-data option.
+
+Card data: put .raw or .bin dotcode strips (or an e-Reader .sav)
+in /Assets/ereader/common/ and load them from the core menu.
+Strips of one card set can be loaded in any order or in one file.
+
+Writing touches FLASH bank 1 only. Bank 0 (the scanner's
+calibration data) is never erased or programmed.
+
+A full 128 KB copy of the e-Reader's flash is kept in
+/Saves/ereader/common/ereader_backup.sav when you quit the core.
+
+Controls: hold A 2 s = write, B = cancel, Y = rescan cartridge,
+SELECT = clear loaded card data.

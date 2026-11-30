@@ -1,0 +1,38 @@
+{
+    "data": {
+        "magic": "APF_VER_1",
+        "data_slots": [
+            {
+                "name": "Dotcode",
+                "id": 1,
+                "required": false,
+                "deferload": true,
+                "parameters": "0x09",
+                "extensions": ["raw", "bin"],
+                "size_maximum": "0x2D800",
+                "address": "0x10000000"
+            },
+            {
+                "name": "Save File",
+                "id": 2,
+                "required": false,
+                "deferload": true,
+                "parameters": "0x09",
+                "extensions": ["sav"],
+                "size_maximum": "0x20000",
+                "address": "0x20000000"
+            },
+            {
+                "name": "Flash Backup",
+                "id": 3,
+                "required": false,
+                "nonvolatile": true,
+                "parameters": "0x20",
+                "filename": "ereader_backup.sav",
+                "extensions": ["sav"],
+                "size_maximum": "0x20000",
+                "address": "0x40000000"
+            }
+        ]
+    }
+}
