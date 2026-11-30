@@ -1,4 +1,4 @@
-# e-Reader Injector
+# openFPGA e-Reader Manager
 
 An [Analogue Pocket](https://www.analogue.co/pocket) openFPGA core that writes Nintendo
 e-Reader dotcode applications into the save flash of a **real e-Reader inserted in the
