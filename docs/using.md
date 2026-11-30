@@ -4,17 +4,19 @@ The core writes an e-Reader application (a dotcode card's program) into the save
 of a real Nintendo e-Reader inserted in the Pocket's cartridge slot. Afterwards you start
 the application from the e-Reader's saved-data option, with no card scanning.
 
-> Before using it on an e-Reader you care about, follow
-> [hardware-testing.md](hardware-testing.md): the core has passed simulation, but it has
-> not been confirmed on hardware yet.
+> The core has written a working application to a real USA e-Reader, but hardware testing
+> is still limited ([results so far](hardware-testing.md#results-so-far)). Before using it
+> on an e-Reader you care about, follow [hardware-testing.md](hardware-testing.md).
 
 ## Requirements
 
 - An Analogue Pocket with current firmware. The core needs openFPGA framework 1.2 or
   later, which lets a core power the cartridge slot.
-- A Nintendo e-Reader: USA (`PSAE`) or Japanese e-Reader+ (`PSAJ`). The original
-  Japanese e-Reader (`PEAJ`) isn't supported.
-- Card data: `.raw` or `.bin` dotcode strips, or a 128 KiB e-Reader `.sav`.
+- A Nintendo e-Reader: USA (`PSAE`, tested) or Japanese e-Reader+ (`PSAJ`, not yet
+  tested). The original Japanese e-Reader (`PEAJ`) isn't supported.
+- Card data: `.raw` or `.bin` dotcode strips, or a 128 KiB e-Reader `.sav`. Use cards from
+  your e-Reader's region: a Japanese application on a USA e-Reader starts, but its text
+  is garbled.
 
 ## Install
 
@@ -51,7 +53,8 @@ the application from the e-Reader's saved-data option, with no card scanning.
    then **hold A for 2 seconds**. **B** cancels, and so does loading another file.
 5. Wait for `Done! Open it via e-Reader saved data` before quitting or powering off.
 6. Put the e-Reader in a Game Boy Advance (or run it on the Pocket), and start the
-   application from the e-Reader's saved-data option.
+   application from the e-Reader's saved-data option. It's listed under its card's
+   title, or as `Untitled` if the card has none (common on Japanese cards).
 
 | Button | Action |
 |---|---|

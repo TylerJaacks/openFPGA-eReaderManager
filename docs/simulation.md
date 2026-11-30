@@ -88,11 +88,12 @@ confirming each makes it fail. Among them:
 | Controller, video and screen simulations | Pass (Icarus Verilog 12/13) |
 | Real-timing simulation | Passes |
 | Quartus 18.1 compile | Builds. See [building.md](building.md) for resource use and timing. |
-| Hardware | **Not yet tested.** See [hardware-testing.md](hardware-testing.md). |
+| Hardware | First write works on a USA e-Reader; wider testing to do. See [hardware-testing.md](hardware-testing.md#results-so-far). |
 
 What simulation can't show: the cartridge model was written from the same documentation
-as the core, so a misreading shared by both would pass. [design.md](design.md#assumptions-still-to-confirm-on-hardware)
-lists the assumptions only hardware can confirm.
+as the core, so a misreading shared by both would pass.
+[design.md](design.md#hardware-status) lists what hardware has confirmed so far and what
+it still needs to.
 
 Bugs found so far:
 - **Simulation:** three UI and usability problems, all fixed:

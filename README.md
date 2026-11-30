@@ -11,8 +11,10 @@ the e-Reader's save record, and programs it into flash.
 
 [![Build](https://github.com/TylerJaacks/openFPGA-eReaderManager/actions/workflows/build.yml/badge.svg)](https://github.com/TylerJaacks/openFPGA-eReaderManager/actions/workflows/build.yml)
 
-> **Status: builds and passes simulation; not yet tested on hardware.** Follow
-> [docs/hardware-testing.md](docs/hardware-testing.md) before you point it at an
+> **Status: early, first hardware write works.** The core builds, passes simulation, and
+> has written a working application to a real USA e-Reader
+> ([results](docs/hardware-testing.md#results-so-far)). Hardware testing is still limited,
+> so follow [docs/hardware-testing.md](docs/hardware-testing.md) before you point it at an
 > e-Reader you care about.
 
 ## Features
@@ -24,7 +26,8 @@ the e-Reader's save record, and programs it into flash.
 - Keeps a full 128 KiB backup of the e-Reader's flash on the SD card.
 - Verifies every byte it writes. Unsupported cartridges are detected and left alone:
   Game Boy carts, other GBA games, the original Japanese e-Reader, unknown flash chips.
-- Supports the USA e-Reader (`PSAE`) and Japanese e-Reader+ (`PSAJ`).
+- Supports the USA e-Reader (`PSAE`, tested) and the Japanese e-Reader+ (`PSAJ`, not yet
+  tested).
 
 ## Quick start
 
